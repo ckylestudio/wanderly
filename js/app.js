@@ -259,6 +259,8 @@ function viewTravelers() {
     <aside class="panel" style="align-self:start"><h3>${esc(p.city)} trip</h3><div class="summary-row"><span>${p.pax} traveler(s)</span><span>${fmt(b.subtotal)}</span></div>
     ${early ? `<div class="summary-row"><span>Taxes &amp; fees</span><span>${fmt(b.taxes)}</span></div><div class="summary-row"><span>Concierge fee</span><span>${fmt(b.concierge)}</span></div>` : ''}
     <div class="summary-row total"><span>Total</span><span>${fmt(early ? b.total : b.subtotal)}</span></div></aside></div>`);
+  const passportOk = (v) => /^[A-Z]{2}\d{7}$/.test(v.replace(/\s+/g, '').toUpperCase());
+  const passportMsg = 'Use 2 capital letters and 7 digits, e.g. XA1234567';
   const validate = () => {
     const errs = [];
     $$('.field-error').forEach(x => x.classList.remove('field-error')); $$('.err-msg').forEach(x => x.remove());
@@ -268,11 +270,17 @@ function viewTravelers() {
       chk(`t${i}-last`, $(`#t${i}-last`).value.trim().length > 0, inline ? 'Enter a last name' : 'Required');
       const dob = $(`#t${i}-dob`).value;
       chk(`t${i}-dob`, !!dob && new Date(dob) < new Date(), inline ? 'Enter a valid date of birth' : 'Invalid');
-      chk(`t${i}-passport`, /^[A-Z]{2}\d{7}$/.test($(`#t${i}-passport`).value.replace(/\s+/g, '').toUpperCase()), inline ? 'Use 2 capital letters and 7 digits, e.g. XA1234567' : 'Invalid');
+      chk(`t${i}-passport`, passportOk($(`#t${i}-passport`).value), passportMsg);
     }
     return errs;
   };
-  if (inline) $$('input[id$="-passport"]').forEach(i => { i.addEventListener('input', () => { i.value = i.value.toUpperCase(); }); i.addEventListener('blur', validate); });
+  $$('input[id$="-passport"]').forEach(i => {
+    if (inline) i.addEventListener('input', () => { i.value = i.value.toUpperCase(); });
+    i.addEventListener('blur', () => {
+      i.classList.remove('field-error'); if (i.nextElementSibling?.classList.contains('err-msg')) i.nextElementSibling.remove();
+      if (i.value && !passportOk(i.value)) { i.classList.add('field-error'); i.insertAdjacentHTML('afterend', `<div class="err-msg">${passportMsg}</div>`); }
+    });
+  });
   $('#travelers-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const errs = validate();
