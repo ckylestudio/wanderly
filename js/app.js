@@ -272,7 +272,7 @@ function viewTravelers() {
     }
     return errs;
   };
-  if (inline) $$('input[id$="-passport"]').forEach(i => { i.addEventListener('input', () => { i.value = i.value.toUpperCase(); }); i.addEventListener('blur', validate); });
+  if (inline) $$('input[id$="-passport"]').forEach(i => { i.addEventListener('input', () => { i.value = i.value.replace(/\s+/g, '').toUpperCase(); }); i.addEventListener('blur', validate); });
   $('#travelers-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const errs = validate();

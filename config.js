@@ -8,7 +8,7 @@ window.WANDERLY_CONFIG = {
   fixes: {
     keepFiltersOnSort: false,   // sorting no longer resets price/stops filters
     showFeesEarly: false,       // show taxes + concierge fee on the trip page, not first at payment
-    inlineValidation: false,    // traveler form validates inline with format hints
+    inlineValidation: true,     // traveler form validates inline with format hints
     guestCheckout: false,       // no forced sign-in before checkout
     payButtonFeedback: false,   // spinner + disabled state while payment processes
     mobileCtaFix: false,        // sticky mobile bar no longer covers the "Continue" button
