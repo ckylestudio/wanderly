@@ -254,7 +254,7 @@ function viewTravelers() {
       <div><label for="t${i}-first">First name</label><input id="t${i}-first" name="first${i}"></div>
       <div><label for="t${i}-last">Last name</label><input id="t${i}-last" name="last${i}"></div>
       <div><label for="t${i}-dob">Date of birth</label><input id="t${i}-dob" name="dob${i}" type="date"></div>
-      <div><label for="t${i}-passport">Passport number</label><input id="t${i}-passport" name="passport${i}" ${inline ? 'placeholder="XA1234567"' : ''}>${inline ? '<div class="hint">2 letters followed by 7 digits</div>' : ''}</div></div></div>`).join('');
+      <div><label for="t${i}-passport">Passport number</label><input id="t${i}-passport" name="passport${i}" placeholder="XA1234567" aria-describedby="t${i}-passport-hint"><div class="hint" id="t${i}-passport-hint">${inline ? '2 letters followed by 7 digits' : '2 capital letters followed by 7 digits'}</div></div></div></div>`).join('');
   app.innerHTML = shell(`${steps(1)}<div class="detail"><form id="travelers-form" novalidate><div id="form-error"></div>${travelers}<button class="btn accent" id="continue-payment" type="submit">Continue to payment</button></form>
     <aside class="panel" style="align-self:start"><h3>${esc(p.city)} trip</h3><div class="summary-row"><span>${p.pax} traveler(s)</span><span>${fmt(b.subtotal)}</span></div>
     ${early ? `<div class="summary-row"><span>Taxes &amp; fees</span><span>${fmt(b.taxes)}</span></div><div class="summary-row"><span>Concierge fee</span><span>${fmt(b.concierge)}</span></div>` : ''}
