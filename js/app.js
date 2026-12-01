@@ -254,11 +254,13 @@ function viewTravelers() {
       <div><label for="t${i}-first">First name</label><input id="t${i}-first" name="first${i}"></div>
       <div><label for="t${i}-last">Last name</label><input id="t${i}-last" name="last${i}"></div>
       <div><label for="t${i}-dob">Date of birth</label><input id="t${i}-dob" name="dob${i}" type="date"></div>
-      <div><label for="t${i}-passport">Passport number</label><input id="t${i}-passport" name="passport${i}" ${inline ? 'placeholder="XA1234567"' : ''}>${inline ? '<div class="hint">2 letters followed by 7 digits</div>' : ''}</div></div></div>`).join('');
+      <div><label for="t${i}-passport">Passport number</label><input id="t${i}-passport" name="passport${i}" placeholder="XA1234567" aria-describedby="t${i}-passport-hint"><div class="hint" id="t${i}-passport-hint">${inline ? '2 letters followed by 7 digits' : '2 capital letters followed by 7 digits'}</div></div></div></div>`).join('');
   app.innerHTML = shell(`${steps(1)}<div class="detail"><form id="travelers-form" novalidate><div id="form-error"></div>${travelers}<button class="btn accent" id="continue-payment" type="submit">Continue to payment</button></form>
     <aside class="panel" style="align-self:start"><h3>${esc(p.city)} trip</h3><div class="summary-row"><span>${p.pax} traveler(s)</span><span>${fmt(b.subtotal)}</span></div>
     ${early ? `<div class="summary-row"><span>Taxes &amp; fees</span><span>${fmt(b.taxes)}</span></div><div class="summary-row"><span>Concierge fee</span><span>${fmt(b.concierge)}</span></div>` : ''}
     <div class="summary-row total"><span>Total</span><span>${fmt(early ? b.total : b.subtotal)}</span></div></aside></div>`);
+  const passportOk = (v) => /^[A-Z]{2}\d{7}$/.test(v.replace(/\s+/g, '').toUpperCase());
+  const passportMsg = 'Use 2 capital letters and 7 digits, e.g. XA1234567';
   const validate = () => {
     const errs = [];
     $$('.field-error').forEach(x => x.classList.remove('field-error')); $$('.err-msg').forEach(x => x.remove());
@@ -268,11 +270,17 @@ function viewTravelers() {
       chk(`t${i}-last`, $(`#t${i}-last`).value.trim().length > 0, inline ? 'Enter a last name' : 'Required');
       const dob = $(`#t${i}-dob`).value;
       chk(`t${i}-dob`, !!dob && new Date(dob) < new Date(), inline ? 'Enter a valid date of birth' : 'Invalid');
-      chk(`t${i}-passport`, /^[A-Z]{2}\d{7}$/.test($(`#t${i}-passport`).value), inline ? 'Use 2 capital letters and 7 digits, e.g. XA1234567' : 'Invalid');
+      chk(`t${i}-passport`, passportOk($(`#t${i}-passport`).value), passportMsg);
     }
     return errs;
   };
-  if (inline) $$('input[id$="-passport"]').forEach(i => { i.addEventListener('input', () => { i.value = i.value.replace(/\s+/g, '').toUpperCase(); }); i.addEventListener('blur', validate); });
+  $$('input[id$="-passport"]').forEach(i => {
+    if (inline) i.addEventListener('input', () => { i.value = i.value.replace(/\s+/g, '').toUpperCase(); });
+    i.addEventListener('blur', () => {
+      i.classList.remove('field-error'); if (i.nextElementSibling?.classList.contains('err-msg')) i.nextElementSibling.remove();
+      if (i.value && !passportOk(i.value)) { i.classList.add('field-error'); i.insertAdjacentHTML('afterend', `<div class="err-msg">${passportMsg}</div>`); }
+    });
+  });
   $('#travelers-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const errs = validate();
