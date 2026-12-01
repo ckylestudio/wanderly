@@ -275,7 +275,7 @@ function viewTravelers() {
     return errs;
   };
   $$('input[id$="-passport"]').forEach(i => {
-    if (inline) i.addEventListener('input', () => { i.value = i.value.toUpperCase(); });
+    if (inline) i.addEventListener('input', () => { i.value = i.value.replace(/\s+/g, '').toUpperCase(); });
     i.addEventListener('blur', () => {
       i.classList.remove('field-error'); if (i.nextElementSibling?.classList.contains('err-msg')) i.nextElementSibling.remove();
       if (i.value && !passportOk(i.value)) { i.classList.add('field-error'); i.insertAdjacentHTML('afterend', `<div class="err-msg">${passportMsg}</div>`); }
