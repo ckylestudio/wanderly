@@ -268,7 +268,7 @@ function viewTravelers() {
       chk(`t${i}-last`, $(`#t${i}-last`).value.trim().length > 0, inline ? 'Enter a last name' : 'Required');
       const dob = $(`#t${i}-dob`).value;
       chk(`t${i}-dob`, !!dob && new Date(dob) < new Date(), inline ? 'Enter a valid date of birth' : 'Invalid');
-      chk(`t${i}-passport`, /^[A-Z]{2}\d{7}$/.test($(`#t${i}-passport`).value), inline ? 'Use 2 capital letters and 7 digits, e.g. XA1234567' : 'Invalid');
+      chk(`t${i}-passport`, /^[A-Z]{2}\d{7}$/.test($(`#t${i}-passport`).value.replace(/\s+/g, '').toUpperCase()), inline ? 'Use 2 capital letters and 7 digits, e.g. XA1234567' : 'Invalid');
     }
     return errs;
   };
